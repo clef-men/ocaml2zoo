@@ -41,7 +41,7 @@ type expr =
 
 type assertion =
   | Assertion_comparison of comparison * expr * expr
-  | Assertion_predicate of Lpath.t * expr list
+  | Assertion_predicate of Reference.t * expr list
 
 type spec =
   { spec_name: string option
@@ -70,7 +70,7 @@ let typ_propositional = function
   | Type_arrow _ ->
       false
 
-let rec typ_scheme acc ty =
+let rec scheme_of_typ acc ty =
   match ty with
   | Type_basic _
   | Type_iprop ->
@@ -78,9 +78,9 @@ let rec typ_scheme acc ty =
       ; scheme_return= ty
       }
   | Type_arrow (ty1, ty2) ->
-      typ_scheme (ty1 :: acc) ty2
-let typ_scheme =
-  typ_scheme []
+      scheme_of_typ (ty1 :: acc) ty2
+let scheme_of_typ =
+  scheme_of_typ []
 
 let scheme_arity scheme =
   List.length scheme.scheme_parameters

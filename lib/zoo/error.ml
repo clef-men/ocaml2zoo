@@ -259,7 +259,7 @@ module Annotation = struct
     | Predicate_return
     | Predicate_property of string
     | Predicate_arity of
-      { predicate: Lpath.t
+      { predicate: Reference.t
       ; arity: int
       ; num_argument: int
       }
@@ -289,7 +289,7 @@ module Annotation = struct
     | Predicate_arity { predicate; arity; num_argument } ->
         Fmt.pf ppf "too %s arguments for predicate %a"
           (if arity < num_argument then "many" else "few")
-          (Lpath.pp ~sep:Separator.dot ?mod_:None) predicate
+          (Reference.pp ~sep:Separator.dot ?mod_:None) predicate
     | Spec_unit_parameter ->
         Fmt.pf ppf "spec parameter should have type unit"
     | Spec_duplicate_parameter arg ->

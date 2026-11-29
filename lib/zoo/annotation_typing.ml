@@ -115,7 +115,7 @@ let transl_property (property : string Location.loc) =
 
 let transl_predicate ~ctx (pred : Parsetree.predicate) =
   let ty = transl_typ pred.predicate_type in
-  let scheme = typ_scheme ty in
+  let scheme = scheme_of_typ ty in
   if not @@ scheme_is_predicate scheme then
     Error.raise ~loc:pred.predicate_type.loc (Annotation Predicate_return) ;
   let path = Context.add_predicate ctx pred.predicate_name scheme in
@@ -149,6 +149,21 @@ let check_ident ~ctx ~ty (id : string Location.loc) =
             }
           )
         )
+
+let resolve_longident ~ctx (lid : Longident.t Location.loc) =
+  let path, scheme = Context.find_predicate ctx lid in
+  Reference.Const path, scheme
+let resolve_longident ~ctx (lid : Longident.t Location.loc) =
+  match lid.txt with
+  | Lident id ->
+      begin match Context.Spec.find_variable ctx id with
+      | Some ty ->
+          Reference.Var id, scheme_of_typ ty
+      | None ->
+          resolve_longident ~ctx lid
+      end
+  | _ ->
+      resolve_longident ~ctx lid
 
 let rec transl_expr ~ctx ~ty (expr : Parsetree.expr) =
   match expr.txt with
@@ -192,21 +207,23 @@ let transl_assertion ~ctx (assertion : Parsetree.assertion) =
       let expr2 = transl_expr ~ctx ~ty:(Type_basic Int) expr2 in
       Assertion_comparison (cmp.txt, expr1, expr2)
   | Assertion_predicate (pred, exprs) ->
-      let path, scheme = Context.find_predicate ctx pred in
+      let ref, scheme = resolve_longident ~ctx pred in
+      if not @@ typ_propositional scheme.scheme_return then
+        Error.raise ~loc:pred.loc (Annotation Predicate_return) ;
       let arity = scheme_arity scheme in
       let num_arg = List.length exprs in
       if arity <> num_arg then
         Error.raise ~loc:assertion.loc (
           Annotation (
             Predicate_arity
-            { predicate= path
+            { predicate= ref
             ; arity
             ; num_argument= num_arg
             }
           )
         ) ;
       let exprs = List.map2 (fun ty expr -> transl_expr ~ctx ~ty expr) scheme.scheme_parameters exprs in
-      Assertion_predicate (path, exprs)
+      Assertion_predicate (ref, exprs)
 
 let transl_parameter ~idents ~ty (param : Parsetree.parameter) =
   match param.txt with

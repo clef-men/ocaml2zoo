@@ -43,7 +43,7 @@ type expr =
 
 type assertion =
   | Assertion_comparison of comparison * expr * expr
-  | Assertion_predicate of Lpath.t * expr list
+  | Assertion_predicate of Reference.t * expr list
 
 type spec =
   { spec_name: string option
@@ -67,9 +67,9 @@ type t =
 
 val typ_propositional :
   typ -> bool
-val typ_scheme :
-  typ -> typ scheme
 
+val scheme_of_typ :
+  typ -> typ scheme
 val scheme_arity :
   'a scheme -> int
 val scheme_is_predicate :

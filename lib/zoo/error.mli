@@ -97,7 +97,7 @@ module Annotation : sig
     | Predicate_return
     | Predicate_property of string
     | Predicate_arity of
-      { predicate: Lpath.t
+      { predicate: Reference.t
       ; arity: int
       ; num_argument: int
       }

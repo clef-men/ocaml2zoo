@@ -7,6 +7,9 @@
 
   predicate p3 :
     bool -> iprop
+
+  predicate p4 :
+    val -> iprop -> iprop
 |}]
 
 val test1 :
@@ -90,4 +93,15 @@ val test8 :
     ()
   ensures
     0x10 * 2 - 1 < return + 3
+|}]
+
+val test9 :
+  'a -> unit
+[@@zoo.spec{|
+  parameters
+    t
+  requires
+    p4 t p
+  ensures
+    p
 |}]
