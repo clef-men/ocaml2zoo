@@ -44,8 +44,14 @@ type item =
   | Zoo_recs of (Lpath.t * Var.t * Implementation.binder list * Implementation.expression) list
   | Zoo_parameter of Lpath.t
 
-type t =
+type items =
   item list
 
+type t =
+  { library: string
+  ; module_: string
+  ; items: items
+  }
+
 val pp :
-  mod_:string -> t Fmt.t
+  t Fmt.t

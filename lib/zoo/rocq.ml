@@ -59,8 +59,14 @@ type item =
   | Zoo_recs of (Lpath.t * Var.t * Implementation.binder list * Implementation.expression) list
   | Zoo_parameter of Lpath.t
 
-type t =
+type items =
   item list
+
+type t =
+  { library: string
+  ; module_: string
+  ; items: items
+  }
 
 let pp_require_kind ppf = function
   | Require_only ->
@@ -179,8 +185,10 @@ let pp_item ~mod_ ~gen ppf = function
         (Lpath.pp ~sep:Separator.cdot2 ~mod_) path
         Type.value
 
-let pp ~mod_ ppf t =
+let pp_items ~mod_ ~gen ppf items =
+  Fmt.pf ppf "@[<v>%a@]"
+    (Fmt.list @@ pp_item ~mod_ ~gen) items
+
+let pp ppf t =
   let gen = Generator.create () in
-  Fmt.pf ppf "@[<v>" ;
-  Fmt.list (pp_item ~mod_ ~gen) ppf t ;
-  Fmt.pf ppf "@]"
+  pp_items ~mod_:t.module_ ~gen ppf t.items
