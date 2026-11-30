@@ -46,8 +46,7 @@ let main
   ignore
   only
   describe
-=
-  let ignore =
+= let ignore =
     try
       In_channel.with_open_text ignore_file (fun input ->
         In_channel.fold_lines (fun ignore line ->
