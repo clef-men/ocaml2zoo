@@ -101,7 +101,7 @@ val test9 :
   parameters
     t
   requires
-    p4 t p
+    p4 t P
   ensures
-    p
+    P
 |}]

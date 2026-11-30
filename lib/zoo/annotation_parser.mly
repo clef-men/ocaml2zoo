@@ -57,6 +57,12 @@ let uident ==
 let lident ==
   located(LIDENT)
 
+let ident ==
+  located(
+    | UIDENT
+    | LIDENT
+  )
+
 let longident_prefix :=
   located(
     | ~ = UIDENT ;
@@ -66,6 +72,8 @@ let longident_prefix :=
   )
 let longident :=
   located(
+    | ~ = UIDENT ;
+        < Longident.Lident >
     | ~ = LIDENT ;
         < Longident.Lident >
     | ~ = longident_prefix ; DOT ; ~ = lident ;
@@ -137,7 +145,7 @@ let expr_atom :=
   located(
     | ~ = int ;
         < Expr_int >
-    | ~ = lident ;
+    | ~ = ident ;
         < Expr_ident >
     | RETURN ;
         { Expr_return }
