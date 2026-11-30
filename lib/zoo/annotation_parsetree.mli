@@ -17,7 +17,7 @@ type declarations =
 
 type parameter_descr =
   | Param_unit
-  | Param_ident of string
+  | Param_ident of Var.t
 type parameter =
   parameter_descr Location.loc
 
@@ -33,7 +33,7 @@ type comparison_op =
 
 type expr_descr =
   | Expr_int of int Location.loc
-  | Expr_ident of string Location.loc
+  | Expr_ident of Var.t Location.loc
   | Expr_return
   | Expr_binop of binary_op * expr * expr
 and expr =

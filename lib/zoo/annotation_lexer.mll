@@ -7,12 +7,12 @@ let error lexbuf err =
   Error.raise ~loc (Annotation (Lexing err))
 
 let keywords =
-  [|"ensures", ENSURES
-  ; "parameters", PARAMETERS
-  ; "predicate", PREDICATE
-  ; "requires", REQUIRES
-  ; "return", RETURN
-  ; "specification", SPECIFICATION
+  [|Annotation_keyword.ensures, ENSURES
+  ; Annotation_keyword.parameters, PARAMETERS
+  ; Annotation_keyword.predicate, PREDICATE
+  ; Annotation_keyword.requires, REQUIRES
+  ; Annotation_keyword.return, RETURN
+  ; Annotation_keyword.specification, SPECIFICATION
   |]
 let keywords =
   let tbl = Hashtbl.create () in
