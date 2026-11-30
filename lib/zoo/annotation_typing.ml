@@ -257,7 +257,13 @@ let transl_spec ~ctx ~ty (spec : Parsetree.spec) =
   let params, result =
     let scheme = btyps_of_type_expr ty in
     let params = transl_parameters ~tys:scheme.scheme_parameters spec.spec_parameters in
-    params, scheme.scheme_result
+    let result =
+      if List.length params < scheme_arity scheme then
+        Val
+      else
+        scheme.scheme_result
+    in
+    params, result
   in
   Context.spec ctx @@ fun () ->
     params |> List.iter (fun param ->
