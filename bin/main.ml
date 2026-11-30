@@ -29,7 +29,8 @@ let read ~filetype input =
       Error.invalid_file ~filetype ": %s"
         err
   | exception Cmt_format.Error _
-  | exception Cmi_format.Error _ ->
+  | exception Cmi_format.Error _
+  | exception End_of_file ->
       Error.invalid_file ~filetype ""
   | cmt ->
       Load_path.(init ~auto_include:no_auto_include ~visible:cmt.cmt_loadpath.visible ~hidden:cmt.cmt_loadpath.hidden) ;
