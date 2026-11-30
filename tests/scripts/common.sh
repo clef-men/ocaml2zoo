@@ -59,9 +59,14 @@ test_diff_aux () {
   diff "${generated}" "${expected}" > /dev/null
 }
 test_diff () {
-  test_diff_aux "${1}" "types" && \
-  test_diff_aux "${1}" "code" && \
-  test_diff_aux "${1}" "opaque"
+  if test_has_interface "${1}" ; then
+    test_diff_aux "${1}" "spec" || return 1
+  fi
+  if test_has_implementation "${1}" ; then
+    test_diff_aux "${1}" "types" && \
+    test_diff_aux "${1}" "code" && \
+    test_diff_aux "${1}" "opaque" || return 1
+  fi
 }
 
 test_copy_aux () {
@@ -71,16 +76,20 @@ test_copy_aux () {
   cp "${generated}" "${expected}"
 }
 test_copy () {
-  test_copy_aux "${1}" "types"
-  test_copy_aux "${1}" "code"
-  test_copy_aux "${1}" "opaque"
+  if test_has_interface "${1}" ; then
+    test_copy_aux "${1}" "spec"
+  fi
+  if test_has_implementation "${1}" ; then
+    test_copy_aux "${1}" "types"
+    test_copy_aux "${1}" "code"
+    test_copy_aux "${1}" "opaque"
+  fi
 }
 
 ${ocamlopt} "${zoo_dir}/zoo.mli" "${zoo_dir}/zoo.ml"
 
 if [[ 0 < $# ]] ; then
-	tests="$@"
-	tests="${tests/#/${test_dir}/}"
+	tests="$(printf "${test_dir}/%s " "$@")"
 else
   tests="$(ls ${test_dir}/*.ml{,i} | cut -d . -f 1 | sort -u)"
 fi

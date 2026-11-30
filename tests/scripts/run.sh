@@ -9,7 +9,7 @@ for test in ${tests} ; do
 
 	test_generate "${test}"
 
-	if ! test_has_implementation "${test}" || test_diff "${test}" ; then
+	if test_diff "${test}" ; then
 		echo "test successful: $(basename ${test})"
 	else
 		failwith "test failed: $(basename ${test})"
