@@ -48,7 +48,7 @@ val set_transparent :
   t -> unit
 
 val find_predicate :
-  t -> Longident.t Location.loc -> Gpath.t * Annotation.typ_scheme
+  t -> Longident.t Location.loc -> (Gpath.t * Annotation.typ_scheme) option
 val add_predicate :
   t -> string Location.loc -> Annotation.typ_scheme -> Lpath.t
 
@@ -57,9 +57,9 @@ val spec :
 
 module Spec : sig
   val find_variable :
-    t -> string -> Annotation.typ option
+    t -> Var.t -> Annotation.typ option
   val add_variable :
-    t -> string -> Annotation.typ -> unit
+    t -> Var.t -> Annotation.typ -> unit
 
   val result :
     t -> Annotation.btyp option
@@ -67,7 +67,7 @@ module Spec : sig
     t -> Annotation.btyp -> unit
 
   val with_quantifiers :
-    t -> (unit -> 'a) -> (string * Annotation.typ) list * 'a
+    t -> (unit -> 'a) -> Annotation.quantifier list * 'a
   val add_quantifier :
     t -> string -> Annotation.typ -> unit
 end

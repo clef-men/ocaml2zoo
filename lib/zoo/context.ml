@@ -105,19 +105,15 @@ module View = struct
     | Lapply _ ->
         Error.raise ~loc:lid.loc (Unsupported Functor)
 
-  let find_predicate t (lid : Longident.t Location.loc) name =
-    match Hashtbl.find_opt t.predicates name with
-    | None ->
-        Error.raise ~loc:lid.loc (Annotation (Unbound (Predicate lid.txt)))
-    | Some info ->
-        info
+  let find_predicate t name =
+    Hashtbl.find_opt t.predicates name
   let find_predicate t (lid : Longident.t Location.loc) =
     match lid.txt with
     | Lident name ->
-        find_predicate t lid name
+        find_predicate t name
     | Ldot (lid', name) ->
         let t = find_module t lid' in
-        find_predicate t lid name.txt
+        find_predicate t name.txt
     | Lapply _ ->
         Error.raise ~loc:lid.loc (Unsupported Functor)
   let add_predicate t name path scheme =
@@ -303,8 +299,9 @@ let set_transparent t =
   t.transparent <- true
 
 let find_predicate t lid =
-  let path, scheme = View.find_predicate t.view lid in
-  mk_gpath t path, scheme
+  lid
+  |> View.find_predicate t.view
+  |> Option.map (fun (path, scheme) -> mk_gpath t path, scheme)
 let add_predicate t (name : string Location.loc) scheme =
   let path = mk_lpath t name.txt in
   Scope.add_predicate (current_scope t) ~loc:name.loc name.txt ;

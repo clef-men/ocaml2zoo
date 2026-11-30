@@ -150,21 +150,6 @@ let check_ident ~ctx ~ty (id : string Location.loc) =
           )
         )
 
-let resolve_longident ~ctx (lid : Longident.t Location.loc) =
-  let path, scheme = Context.find_predicate ctx lid in
-  Reference.Const path, scheme
-let resolve_longident ~ctx (lid : Longident.t Location.loc) =
-  match lid.txt with
-  | Lident id ->
-      begin match Context.Spec.find_variable ctx id with
-      | Some ty ->
-          Reference.Var id, scheme_of_typ ty
-      | None ->
-          resolve_longident ~ctx lid
-      end
-  | _ ->
-      resolve_longident ~ctx lid
-
 let rec transl_expr ~ctx ~ty (expr : Parsetree.expr) =
   match expr.txt with
   | Expr_int int ->
@@ -207,6 +192,29 @@ let rec transl_expr ~ctx ~ty (expr : Parsetree.expr) =
       let expr2 = transl_expr ~ctx ~ty:(Type_basic Int) expr2 in
       Expr_binop (op.txt, expr1, expr2)
 
+let resolve_predicate ~ctx (lid : Longident.t Location.loc) =
+  match lid.txt with
+  | Lident id ->
+      begin match Context.Spec.find_variable ctx id with
+      | Some ty ->
+          Reference.Var id, scheme_of_typ ty
+      | None ->
+          match Context.find_predicate ctx lid with
+          | Some (path, scheme) ->
+              Reference.Const path, scheme
+          | None ->
+              Context.Spec.add_variable ctx id Type_iprop ;
+              Context.Spec.add_quantifier ctx id Type_iprop ;
+              Reference.Var id, scheme_of_typ Type_iprop
+      end
+  | _ ->
+      begin match Context.find_predicate ctx lid with
+      | Some (path, scheme) ->
+          Reference.Const path, scheme
+      | None ->
+          Error.raise ~loc:lid.loc (Annotation (Unbound (Predicate lid.txt)))
+      end
+
 let transl_assertion ~ctx (assertion : Parsetree.assertion) =
   match assertion.txt with
   | Assertion_comparison (op, expr1, expr2) ->
@@ -214,7 +222,7 @@ let transl_assertion ~ctx (assertion : Parsetree.assertion) =
       let expr2 = transl_expr ~ctx ~ty:(Type_basic Int) expr2 in
       Assertion_comparison (op.txt, expr1, expr2)
   | Assertion_predicate (pred, exprs) ->
-      let ref, scheme = resolve_longident ~ctx pred in
+      let ref, scheme = resolve_predicate ~ctx pred in
       if not @@ typ_propositional scheme.scheme_result then
         Error.raise ~loc:pred.loc (Annotation Predicate_result) ;
       let arity = scheme_arity scheme in
