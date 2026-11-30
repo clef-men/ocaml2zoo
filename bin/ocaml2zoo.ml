@@ -84,6 +84,8 @@ let main =
     $ describe
   )
 let () =
+  Fmt.(set_style_renderer stdout `Ansi_tty) ;
+  Fmt.(set_style_renderer stderr `Ansi_tty) ;
   Cmd.v info main
   |> Cmd.eval'
   |> exit

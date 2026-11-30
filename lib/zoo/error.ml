@@ -1,3 +1,6 @@
+let pp_keyword =
+  Fmt.(styled `Bold string)
+
 module Unsupported = struct
   module Shadowing = struct
     type t =
@@ -69,117 +72,121 @@ module Unsupported = struct
     | Open
     | Shadowing of Shadowing.t
 
-  let to_string = function
+  let pp ppf = function
     | Literal_non_integer ->
-        "non-integer literal"
+        Fmt.pf ppf "non-integer literal"
     | Pattern_alias ->
-        {|"as" pattern|}
+        Fmt.pf ppf "%a pattern"
+          pp_keyword "as"
     | Pattern_constant ->
-        "constant pattern"
+        Fmt.pf ppf "constant pattern"
     | Pattern_variant ->
-        "variant pattern"
+        Fmt.pf ppf "variant pattern"
     | Pattern_record ->
-        "invalid record pattern"
+        Fmt.pf ppf "invalid record pattern"
     | Pattern_array ->
-        "array pattern"
+        Fmt.pf ppf "array pattern"
     | Pattern_or ->
-        "disjunction pattern"
+        Fmt.pf ppf "disjunction pattern"
     | Pattern_lazy ->
-        {|"lazy" pattern|}
+        Fmt.pf ppf "%a pattern"
+          pp_keyword "lazy"
     | Pattern_guard ->
-        "guard expression"
+        Fmt.pf ppf "guard expression"
     | Pattern_constr ->
-        "invalid constructor pattern"
+        Fmt.pf ppf "invalid constructor pattern"
     | Pattern_nested ->
-        "nested pattern"
+        Fmt.pf ppf "nested pattern"
     | Pattern_invalid ->
-        "invalid pattern"
+        Fmt.pf ppf "invalid pattern"
     | Pattern_non_trivial ->
-        "non-trivial pattern in function parameter"
+        Fmt.pf ppf "non-trivial pattern in function parameter"
     | Default_variable ->
-        "default value of optional parameter refers to a local variable"
+        Fmt.pf ppf "default value of optional parameter refers to a local variable"
     | Handler_exception ->
-        "exception handler"
+        Fmt.pf ppf "exception handler"
     | Expr_let_rec_non_function ->
-        "recursive binding must bind a function"
+        Fmt.pf ppf "recursive binding must bind a function"
     | Expr_let_mutual ->
-        "mutually recursive let-bindings"
+        Fmt.pf ppf "mutually recursive let-bindings"
     | Expr_for_downward ->
-        {|downward "for" loop|}
+        Fmt.pf ppf "downward %a loop"
+          pp_keyword "for"
     | Expr_array ->
-        "array expression"
+        Fmt.pf ppf "array expression"
     | Expr_try ->
-        {|"try" expression|}
+        Fmt.pf ppf "%a expression"
+          pp_keyword "try"
     | Expr_variant ->
-        "variant expression"
+        Fmt.pf ppf "variant expression"
     | Expr_send ->
-        "method call"
+        Fmt.pf ppf "method call"
     | Expr_new ->
-        {|"new" expression|}
+        Fmt.pf ppf "%a expression"
+          pp_keyword "new"
     | Expr_inst_var ->
-        "instance variable"
+        Fmt.pf ppf "instance variable"
     | Expr_set_inst_var ->
-        "instance variable assignment"
+        Fmt.pf ppf "instance variable assignment"
     | Expr_overwrite ->
-        "overwrite expression"
+        Fmt.pf ppf "overwrite expression"
     | Expr_lazy ->
-        {|"lazy" expression|}
+        Fmt.pf ppf "%a expression"
+          pp_keyword "lazy"
     | Expr_object ->
-        "object expression"
+        Fmt.pf ppf "object expression"
     | Expr_pack ->
-        "module expression"
+        Fmt.pf ppf "module expression"
     | Expr_let_op ->
-        "binding operator"
+        Fmt.pf ppf "binding operator"
     | Expr_unreachable ->
-        "unreachable branch"
+        Fmt.pf ppf "unreachable branch"
     | Expr_extension ->
-        "extension"
+        Fmt.pf ppf "extension"
     | Argument_omitted ->
-        "omitted function argument"
+        Fmt.pf ppf "omitted function argument"
     | Module_packed ->
-        "first-class module"
+        Fmt.pf ppf "first-class module"
     | Functor ->
-        "module functor"
+        Fmt.pf ppf "module functor"
     | Type_extensible ->
-        "extensible variant"
+        Fmt.pf ppf "extensible variant"
     | Type_external ->
-        "external type"
+        Fmt.pf ppf "external type"
     | Decl_recursive ->
-        "recursive toplevel declaration must be a function"
+        Fmt.pf ppf "recursive toplevel declaration must be a function"
     | Decl_invalid ->
-        "toplevel declaration must be a constant or a function"
+        Fmt.pf ppf "toplevel declaration must be a constant or a function"
     | Decl_pattern ->
-        "toplevel declaration pattern must be a variable"
+        Fmt.pf ppf "toplevel declaration pattern must be a variable"
     | Decl_eval ->
-        "evaluated expression"
+        Fmt.pf ppf "evaluated expression"
     | Decl_external ->
-        "external declaration"
+        Fmt.pf ppf "external declaration"
     | Decl_exception ->
-        "exception declaration"
+        Fmt.pf ppf "exception declaration"
     | Decl_module_unnamed ->
-        "unnamed module"
+        Fmt.pf ppf "unnamed module"
     | Decl_module_rec ->
-        "recursive module"
+        Fmt.pf ppf "recursive module"
     | Decl_module_alias ->
-        "module alias"
+        Fmt.pf ppf "module alias"
     | Decl_module_type ->
-        "module type declaration"
+        Fmt.pf ppf "module type declaration"
     | Decl_class ->
-        "class declaration"
+        Fmt.pf ppf "class declaration"
     | Decl_class_type ->
-        "class type declaration"
+        Fmt.pf ppf "class type declaration"
     | Decl_include ->
-        {|"include" declaration|}
+        Fmt.pf ppf "%a declaration"
+          pp_keyword "include"
     | Open ->
-        "opened module must be an identifier"
+        Fmt.pf ppf "opened module must be an identifier"
     | Shadowing shadowing ->
-        Printf.sprintf "%s shadowing"
+        Fmt.pf ppf "%s shadowing"
           (Shadowing.to_string shadowing)
     | Expr_struct_item ->
-        "unsupported local structure item (only basic open statements are supported)"
-
-  let pp ppf t =
-    Fmt.string ppf (to_string t)
+        Fmt.pf ppf "unsupported local structure item (only basic open statements are supported)"
 end
 
 module Overwrite = struct
@@ -299,9 +306,9 @@ module Annotation = struct
     | Spec_too_many_parameters ->
         Fmt.pf ppf "too many parameters in spec"
     | Spec_return ->
-        Fmt.pf ppf {|"%s" is only allowed in "%s" clause|}
-          Annotation_keyword.return
-          Annotation_keyword.ensures
+        Fmt.pf ppf "%a is only allowed in %a clause"
+          pp_keyword Annotation_keyword.return
+          pp_keyword Annotation_keyword.ensures
     | Typing { kind; expected; inferred } ->
         Fmt.pf ppf "%a should have type %a but has type %a"
           Typing.pp kind
