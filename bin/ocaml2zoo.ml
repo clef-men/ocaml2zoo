@@ -36,7 +36,7 @@ let describe =
 
 let info =
   let doc = "OCaml to Zoo" in
-  Cmd.info "ocaml2zoo" ~doc
+  Cmd.info Zoo.Config.ocaml2zoo ~doc
 
 let main
   input

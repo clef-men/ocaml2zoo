@@ -9,7 +9,7 @@ let raise ?(usage = true) fmt =
     Fmt.kpf
       (fun _ppf -> raise @@ Error (`Ok Cmdliner.Cmd.Exit.some_error))
       Fmt.stderr fmt
-        "ocaml2zoo"
+        Zoo.Config.ocaml2zoo
 
 let invalid_file ?(usage = true) ~filetype fmt =
   raise ~usage ("invalid %a file" ^^ fmt)
