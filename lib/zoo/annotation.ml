@@ -98,3 +98,6 @@ let parameter_quantifiers = function
       []
   | Param_ident (id, bty) ->
       [id, Type_basic bty]
+
+let is_empty t =
+  t.items = []

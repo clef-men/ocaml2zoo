@@ -80,11 +80,12 @@ let main_cmti ~lib_name ~mod_name ~input ~output =
             Location.print_loc loc
             Zoo.Error.pp err
       | annot ->
-          let rocq = Zoo.Annotation_to_rocq.transl annot in
-          Out_channel.with_open_text output.output_spec (fun chan ->
-            Fmt.pf (Format.formatter_of_out_channel chan) "%a@."
-              Zoo.Rocq.pp rocq
-          )
+          if not @@ Zoo.Annotation.is_empty annot then
+            let rocq = Zoo.Annotation_to_rocq.transl annot in
+            Out_channel.with_open_text output.output_spec (fun chan ->
+              Fmt.pf (Format.formatter_of_out_channel chan) "%a@."
+                Zoo.Rocq.pp rocq
+            )
       end
   | _ ->
       Error.invalid_file ~filetype:Cmti ": not an interface"

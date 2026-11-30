@@ -82,3 +82,6 @@ val scheme_is_predicate :
 
 val parameter_quantifiers :
   parameter -> quantifier list
+
+val is_empty :
+  t -> bool
