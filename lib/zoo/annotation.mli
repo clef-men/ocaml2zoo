@@ -33,7 +33,7 @@ type predicate =
 
 type parameter =
   | Param_unit
-  | Param_ident of Var.t
+  | Param_ident of Var.t * btyp
 
 type expr =
   | Expr_int of int
@@ -47,7 +47,7 @@ type assertion =
 
 type spec =
   { spec_name: string option
-  ; spec_parameters: (parameter * btyp) list
+  ; spec_parameters: parameter list
   ; spec_return: btyp
   ; spec_requires_quantifiers: (Var.t * typ) list
   ; spec_requires: assertion list

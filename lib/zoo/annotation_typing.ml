@@ -239,7 +239,7 @@ let transl_parameter ~idents ~ty (param : Parsetree.parameter) =
       if Hashset.mem idents id then
         Error.raise ~loc:param.loc (Annotation (Spec_duplicate_parameter id)) ;
       Hashset.add idents id ;
-      Param_ident id
+      Param_ident (id, ty)
 let transl_parameters ~tys (params : Parsetree.parameter list Location.loc) =
   let num_param = List.length params.txt in
   if List.length tys < num_param then
@@ -247,7 +247,7 @@ let transl_parameters ~tys (params : Parsetree.parameter list Location.loc) =
   let params =
     let idents = Hashset.create () in
     List.map2
-      (fun ty param -> transl_parameter ~idents ~ty param, ty)
+      (fun ty param -> transl_parameter ~idents ~ty param)
       (List.take num_param tys)
       params.txt
   in
@@ -260,12 +260,12 @@ let transl_spec ~ctx ~ty (spec : Parsetree.spec) =
     params, scheme.scheme_return
   in
   Context.spec ctx @@ fun () ->
-    params |> List.iter (fun (param, bty) ->
+    params |> List.iter (fun param ->
       match param with
       | Param_unit ->
           ()
-      | Param_ident param ->
-          Context.Spec.add_variable ctx param (Type_basic bty)
+      | Param_ident (id, bty) ->
+          Context.Spec.add_variable ctx id (Type_basic bty)
     ) ;
     let requires_quantifiers, requires =
       Context.Spec.with_quantifiers ctx @@ fun () ->
