@@ -37,7 +37,7 @@ type expr =
   | Expr_int of int
   | Expr_ident of string
   | Expr_return
-  | Expr_binop of binop * expr * expr
+  | Expr_binop of binary_op * expr * expr
 
 type assertion =
   | Assertion_comparison of comparison * expr * expr

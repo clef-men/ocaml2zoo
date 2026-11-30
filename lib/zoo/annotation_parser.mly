@@ -115,7 +115,7 @@ let parameter :=
         < Param_ident >
   )
 
-let binop ==
+let binary_op ==
   located(
     | PLUS ;
         { Binop_plus }
@@ -147,7 +147,7 @@ let expr_atom :=
 let expr :=
   | expr_atom
   | located(
-      expr1 = expr ; op = binop ; expr2 = expr ;
+      expr1 = expr ; op = binary_op ; expr2 = expr ;
         { Expr_binop (op, expr1, expr2) }
     )
 

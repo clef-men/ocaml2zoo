@@ -58,14 +58,14 @@ module Punctuation = struct
     "::"
 end
 
-module Unop = struct
+module Unary_op = struct
   let neg =
     "~"
   let minus =
     "-"
 end
 
-module Binop = struct
+module Binary_op = struct
   let minus =
     "-"
   let mult =
@@ -219,8 +219,8 @@ let pp_pattern ppf = function
         (Gpath.pp ~sep:Separator.cdot2) tag
         Fmt.(list ~sep:(const string @@ Punctuation.comma ^ " ") pp_binder) bdrs
 
-let pp_unop ppf op =
-  let open Unop in
+let pp_unary_op ppf op =
+  let open Unary_op in
   Fmt.string ppf
     begin match op with
     | Unop_neg ->
@@ -229,8 +229,8 @@ let pp_unop ppf op =
         minus
     end
 
-let pp_binop ppf op =
-  let open Binop in
+let pp_binary_op ppf op =
+  let open Binary_op in
   Fmt.string ppf
     begin match op with
     | Binop_plus ->
@@ -493,13 +493,13 @@ let rec pp_expression' ~mod_ lvl ppf = function
         Keyword.end_
   | Unop (op, expr) ->
       Fmt.pf ppf "@[<hv>@[%a@]@ @[%a@]@]"
-        pp_unop op
+        pp_unary_op op
         (pp_expression ~mod_ lvl) expr
   | Binop (op, expr1, expr2) ->
       let assoc = associativity op in
       Fmt.pf ppf "@[<hv>@[%a@]@ @[%a@]@ @[%a@]@]"
         (pp_expression ~mod_ @@ if assoc = Left then lvl else next_level lvl) expr1
-        pp_binop op
+        pp_binary_op op
         (pp_expression ~mod_ @@ if assoc = Left then next_level lvl else lvl) expr2
   | Primitive prim ->
       pp_primitive ppf prim

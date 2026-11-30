@@ -24,11 +24,11 @@ type pattern =
   | Pat_tuple of binder list
   | Pat_constr of Gpath.t * binder list
 
-type unop =
+type unary_op =
   | Unop_neg
   | Unop_minus
 
-type binop =
+type binary_op =
   | Binop_plus | Binop_minus | Binop_mult | Binop_quot | Binop_rem
   | Binop_land | Binop_lor | Binop_lsl | Binop_lsr
   | Binop_eq | Binop_ne | Binop_le | Binop_lt | Binop_ge | Binop_gt
@@ -69,8 +69,8 @@ type expression =
   | While of expression * expression
   | For of binder * expression * expression * expression
   | Match of expression * branch list * fallback option
-  | Unop of unop * expression
-  | Binop of binop * expression * expression
+  | Unop of unary_op * expression
+  | Binop of binary_op * expression * expression
   | Primitive of primitive
   | Tuple of expression list
   | Record of expression list

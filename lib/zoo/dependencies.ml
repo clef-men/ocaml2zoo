@@ -10,10 +10,10 @@ let of_gpath t (path : Gpath.t) =
   let dep = Dependency.make path.library path.module_ in
   Hashset.add t dep
 
-let of_unop _t _unop =
+let of_unary_op _t _op =
   ()
 
-let of_binop t = function
+let of_binary_op t = function
   | Binop_plus | Binop_minus | Binop_mult | Binop_quot | Binop_rem
   | Binop_land | Binop_lor | Binop_lsl | Binop_lsr
   | Binop_eq | Binop_ne | Binop_le | Binop_lt | Binop_ge | Binop_gt
@@ -87,11 +87,11 @@ let rec of_expression t = function
       of_expression t expr ;
       List.iter (of_branch t) brs ;
       Option.iter (of_fallback t) fb
-  | Unop (unop, expr) ->
-      of_unop t unop ;
+  | Unop (op, expr) ->
+      of_unary_op t op ;
       of_expression t expr
-  | Binop (binop, expr1, expr2) ->
-      of_binop t binop ;
+  | Binop (op, expr1, expr2) ->
+      of_binary_op t op ;
       of_expression t expr1 ;
       of_expression t expr2
   | Primitive prim ->

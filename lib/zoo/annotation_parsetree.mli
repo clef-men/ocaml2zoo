@@ -21,10 +21,10 @@ type parameter_descr =
 type parameter =
   parameter_descr Location.loc
 
-type binop_descr = Annotation_common.binop =
+type binary_op_descr = Annotation_common.binary_op =
   | Binop_plus | Binop_minus | Binop_mult
-type binop =
-  binop_descr Location.loc
+type binary_op =
+  binary_op_descr Location.loc
 
 type comparison_descr = Annotation_common.comparison =
   | Comparison_le | Comparison_lt
@@ -35,7 +35,7 @@ type expr_descr =
   | Expr_int of int Location.loc
   | Expr_ident of string Location.loc
   | Expr_return
-  | Expr_binop of binop * expr * expr
+  | Expr_binop of binary_op * expr * expr
 and expr =
   expr_descr Location.loc
 
