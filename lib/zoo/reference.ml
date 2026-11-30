@@ -1,9 +1,9 @@
 type t =
-  | Const of Lpath.t
+  | Const of Gpath.t
   | Var of Var.t
 
-let pp ~sep ?mod_ ppf = function
+let pp ~sep ppf = function
   | Const path ->
-      Lpath.pp ~sep ?mod_ ppf path
+      Gpath.pp ~sep ppf path
   | Var var ->
       Fmt.string ppf var

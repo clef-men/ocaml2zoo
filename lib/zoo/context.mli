@@ -48,7 +48,7 @@ val set_transparent :
   t -> unit
 
 val find_predicate :
-  t -> Longident.t Location.loc -> Lpath.t * Annotation.typ_scheme
+  t -> Longident.t Location.loc -> Gpath.t * Annotation.typ_scheme
 val add_predicate :
   t -> string Location.loc -> Annotation.typ_scheme -> Lpath.t
 

@@ -297,7 +297,7 @@ module Annotation = struct
     | Predicate_arity { predicate; arity; num_argument } ->
         Fmt.pf ppf "too %s arguments for predicate %a"
           (if arity < num_argument then "many" else "few")
-          (Reference.pp ~sep:Separator.dot ?mod_:None) predicate
+          (Reference.pp ~sep:Separator.dot) predicate
     | Spec_unit_parameter ->
         Fmt.pf ppf "spec parameter should have type unit"
     | Spec_duplicate_parameter arg ->

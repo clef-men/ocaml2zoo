@@ -303,7 +303,8 @@ let set_transparent t =
   t.transparent <- true
 
 let find_predicate t lid =
-  View.find_predicate t.view lid
+  let path, scheme = View.find_predicate t.view lid in
+  mk_gpath t path, scheme
 let add_predicate t (name : string Location.loc) scheme =
   let path = mk_lpath t name.txt in
   Scope.add_predicate (current_scope t) ~loc:name.loc name.txt ;

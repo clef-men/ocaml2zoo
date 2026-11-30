@@ -1,6 +1,6 @@
 type t =
-  | Const of Lpath.t
+  | Const of Gpath.t
   | Var of Var.t
 
 val pp :
-  sep:string -> ?mod_:string -> t Fmt.t
+  sep:string -> t Fmt.t
