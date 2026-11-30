@@ -7,6 +7,7 @@ build :
 
 .PHONY : install
 install :
+	@ dune build @install
 	@ dune install
 
 .PHONY : test
