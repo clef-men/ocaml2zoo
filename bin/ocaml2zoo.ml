@@ -67,7 +67,8 @@ let main
     }
   in
   try
-    `Ok (Main.main args)
+    Main.main args ;
+    `Ok Cmd.Exit.ok
   with Error.Error err ->
     err
 let main =
@@ -84,5 +85,5 @@ let main =
   )
 let () =
   Cmd.v info main
-  |> Cmd.eval
+  |> Cmd.eval'
   |> exit

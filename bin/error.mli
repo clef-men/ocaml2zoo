@@ -1,4 +1,4 @@
-exception Error of unit Cmdliner.Term.ret
+exception Error of Cmdliner.Cmd.Exit.code Cmdliner.Term.ret
 
 val raise :
   ?usage:bool ->
