@@ -20,7 +20,8 @@ let transl_typ ~mode lpath kind ty =
         Nonqualified
     | Code ->
         Qualified
-    | Opaque ->
+    | Opaque
+    | Spec ->
         assert false
   in
   match ty with
@@ -36,6 +37,8 @@ let transl_typ ~mode path kind ty =
       [transl_typ ~mode path kind ty]
   | Opaque ->
       []
+  | Spec ->
+      assert false
 
 let transl_value_code = function
   | Val_expr (path, expr) ->
@@ -65,6 +68,8 @@ let transl_value ~mode val_ =
       [transl_value_code val_]
   | Opaque ->
       transl_value_opaque val_
+  | Spec ->
+      assert false
 
 let transl_declaration ~mode = function
   | Type (path, kind, ty) ->
@@ -87,6 +92,8 @@ let transl ~mode t : Rocq.t =
         ]
     | Opaque ->
         []
+    | Spec ->
+        assert false
   in
   let postlude =
     match mode with
@@ -96,6 +103,8 @@ let transl ~mode t : Rocq.t =
         ]
     | Opaque ->
         []
+    | Spec ->
+        assert false
   in
   let dependencies =
     match mode with
@@ -107,7 +116,8 @@ let transl ~mode t : Rocq.t =
               Require_export
           | Code ->
               Require_import
-          | Opaque ->
+          | Opaque
+          | Spec ->
               assert false
         in
         t
@@ -117,16 +127,23 @@ let transl ~mode t : Rocq.t =
         [ Dependency.make t.library t.module_ ~mode:Code
           |> Dependency.to_rocq ~require_kind:Require_import
         ]
+    | Spec ->
+        assert false
   in
   let body =
-    let body = t.declarations |> List.map (transl_declaration ~mode) in
-    let body = List.filter ((<>) []) body in
+    let body =
+      t.declarations
+      |> List.map (transl_declaration ~mode)
+      |> List.filter ((<>) [])
+    in
     match mode with
     | Types
     | Code ->
         List.interleave ~sep:[Rocq.Newline] body
     | Opaque ->
         body
+    | Spec ->
+        assert false
   in
   let items =
     List.concat @@

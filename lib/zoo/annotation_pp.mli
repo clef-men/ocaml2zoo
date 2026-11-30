@@ -1,7 +1,14 @@
 open Annotation
 
+type mode =
+  | Source
+  | Rocq
+
 val pp_btyp :
-  btyp Fmt.t
+  mode:mode -> btyp Fmt.t
 
 val pp_typ :
-  typ Fmt.t
+  mode:mode -> typ Fmt.t
+
+val pp_spec :
+  mod_:string -> (Lpath.t * spec) Fmt.t

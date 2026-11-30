@@ -2,6 +2,7 @@ type t =
   | Types
   | Code
   | Opaque
+  | Spec
 
 let to_string = function
   | Types ->
@@ -10,3 +11,5 @@ let to_string = function
       "__code"
   | Opaque ->
       "__opaque"
+  | Spec ->
+      "__spec"

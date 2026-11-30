@@ -290,7 +290,7 @@ module Annotation = struct
         Unbound.pp ppf err
     | Predicate_result ->
         Fmt.pf ppf "predicate return type should be %a"
-          Annotation_pp.pp_typ Type_iprop
+          (Annotation_pp.pp_typ ~mode:Source) Type_iprop
     | Predicate_property property ->
         Fmt.pf ppf "invalid predicate property: %s"
           property
@@ -312,8 +312,8 @@ module Annotation = struct
     | Typing { kind; expected; inferred } ->
         Fmt.pf ppf "%a should have type %a but has type %a"
           Typing.pp kind
-          Annotation_pp.pp_typ expected
-          Annotation_pp.pp_typ inferred
+          (Annotation_pp.pp_typ ~mode:Source) expected
+          (Annotation_pp.pp_typ ~mode:Source) inferred
 end
 
 type t =

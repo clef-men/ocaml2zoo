@@ -12,6 +12,7 @@ type output =
   { output_types: string
   ; output_code: string
   ; output_opaque: string
+  ; output_spec: string
   }
 let output ~output_dir ~mod_name ~mode =
   Printf.sprintf "%s%s.v"
@@ -21,6 +22,7 @@ let output ~output_dir ~mod_name =
   { output_types= output ~output_dir ~mod_name ~mode:Types
   ; output_code= output ~output_dir ~mod_name ~mode:Code
   ; output_opaque= output ~output_dir ~mod_name ~mode:Opaque
+  ; output_spec= output ~output_dir ~mod_name ~mode:Spec
   }
 
 let read ~filetype input =
@@ -47,19 +49,19 @@ let main_cmt ~lib_name ~mod_name ~input ~output =
             Zoo.Error.pp err
       | exception Zoo.Implementation_of_typedtree.Ignore ->
           ()
-      | ast ->
-          let rocq = Zoo.Implementation_to_rocq.transl ~mode:Types ast in
+      | impl ->
+          let rocq = Zoo.Implementation_to_rocq.transl ~mode:Types impl in
           Out_channel.with_open_text output.output_types (fun chan ->
             Fmt.pf (Format.formatter_of_out_channel chan) "%a@."
               Zoo.Rocq.pp rocq
           ) ;
-          let rocq = Zoo.Implementation_to_rocq.transl ~mode:Code ast in
+          let rocq = Zoo.Implementation_to_rocq.transl ~mode:Code impl in
           Out_channel.with_open_text output.output_code (fun chan ->
             Fmt.pf (Format.formatter_of_out_channel chan) "%a@."
               Zoo.Rocq.pp rocq
           ) ;
-          if not ast.transparent then
-            let rocq = Zoo.Implementation_to_rocq.transl ~mode:Opaque ast in
+          if not impl.transparent then
+            let rocq = Zoo.Implementation_to_rocq.transl ~mode:Opaque impl in
             Out_channel.with_open_text output.output_opaque (fun chan ->
               Fmt.pf (Format.formatter_of_out_channel chan) "%a@."
                 Zoo.Rocq.pp rocq
@@ -68,7 +70,7 @@ let main_cmt ~lib_name ~mod_name ~input ~output =
   | _ ->
       Error.invalid_file ~filetype:Cmt ": not an implementation"
 
-let main_cmti ~lib_name ~mod_name ~input =
+let main_cmti ~lib_name ~mod_name ~input ~output =
   let cmt = read ~filetype:Cmti input in
   match cmt.cmt_annots with
   | Interface sig_ ->
@@ -77,8 +79,12 @@ let main_cmti ~lib_name ~mod_name ~input =
           Error.raise ~usage:false "%a:@ %a"
             Location.print_loc loc
             Zoo.Error.pp err
-      | _annot ->
-          ()
+      | annot ->
+          let rocq = Zoo.Annotation_to_rocq.transl annot in
+          Out_channel.with_open_text output.output_spec (fun chan ->
+            Fmt.pf (Format.formatter_of_out_channel chan) "%a@."
+              Zoo.Rocq.pp rocq
+          )
       end
   | _ ->
       Error.invalid_file ~filetype:Cmti ": not an interface"
@@ -92,7 +98,7 @@ let main_singlefile ~(filetype : Filetype.t) args =
   | Cmt ->
       main_cmt ~lib_name ~mod_name ~input ~output
   | Cmti ->
-      main_cmti ~lib_name ~mod_name ~input
+      main_cmti ~lib_name ~mod_name ~input ~output
 
 let check ~args ~input ~output =
   if args.force then
@@ -125,7 +131,7 @@ let main_directory args (dune : Dune.t) =
               main_cmt ~lib_name ~mod_name ~input ~output ;
               mod_.module_cmti |> Option.iter (fun cmti ->
                 let input = Filename.concat args.input cmti in
-                main_cmti ~lib_name ~mod_name ~input
+                main_cmti ~lib_name ~mod_name ~input ~output
               )
             ) else if not args.quiet then (
               Fmt.pr {|Ignoring module "%s" from library "%s" (already up-to-date).@.|}

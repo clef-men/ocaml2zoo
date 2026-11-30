@@ -43,8 +43,11 @@ type item =
   | Zoo_fun of Lpath.t * Implementation.binder list * Implementation.expression
   | Zoo_recs of (Lpath.t * Var.t * Implementation.binder list * Implementation.expression) list
   | Zoo_parameter of Lpath.t
+  | Zoo_section of items
+  | Zoo_predicate of Lpath.t * Annotation.typ
+  | Zoo_spec of Lpath.t * Annotation.spec
 
-type items =
+and items =
   item list
 
 type t =

@@ -58,8 +58,11 @@ type item =
   | Zoo_fun of Lpath.t * Implementation.binder list * Implementation.expression
   | Zoo_recs of (Lpath.t * Var.t * Implementation.binder list * Implementation.expression) list
   | Zoo_parameter of Lpath.t
+  | Zoo_section of items
+  | Zoo_predicate of Lpath.t * Annotation.typ
+  | Zoo_spec of Lpath.t * Annotation.spec
 
-type items =
+and items =
   item list
 
 type t =
@@ -114,7 +117,7 @@ let pp_zoo_type ppf = function
       Fmt.pf ppf "@,  @[<v>| %a@]"
         Fmt.(list ~sep:(any "@,| ") pp_zoo_constructor) constrs
 
-let pp_item ~mod_ ~gen ppf = function
+let rec pp_item ~mod_ ~gen ppf = function
   | Newline ->
       ()
   | Comment str ->
@@ -184,10 +187,31 @@ let pp_item ~mod_ ~gen ppf = function
       Fmt.pf ppf "Parameter %a : %s."
         (Lpath.pp ~sep:Separator.cdot2 ~mod_) path
         Type.value
-
+  | Zoo_section items ->
+      Fmt.pf ppf "Section zoo%sG.@,  @[<v>"
+        Separator.cdot1 ;
+      Fmt.pf ppf "Context `{zoo%sG : !ZooG Σ}.@,@,"
+        Separator.cdot1 ;
+      pp_items ~mod_ ~gen ppf items ;
+      Fmt.pf ppf "@]@,End zoo%sG."
+        Separator.cdot1
+  | Zoo_predicate (path, ty) ->
+      Fmt.pf ppf "Context (%a : %a)."
+        (Lpath.pp ~sep:Separator.cdot1 ~mod_) path
+        (Annotation_pp.pp_typ ~mode:Rocq) ty
+  | Zoo_spec (path, spec) ->
+      Fmt.pf ppf "Definition %a%s%s%s : %a :=@,  @[<v>%a@]."
+        (Lpath.pp ~sep:Separator.cdot2 ~mod_) path
+        Separator.cdot1
+        "specification"
+        (spec.spec_name |> Option.fold ~none:"" ~some:((^) Separator.cdot1))
+        (Annotation_pp.pp_typ ~mode:Rocq) Type_iprop
+        (Annotation_pp.pp_spec ~mod_) (path, spec)
+and pp_items ~mod_ ~gen ppf items =
+  Fmt.list (pp_item ~mod_ ~gen) ppf items
 let pp_items ~mod_ ~gen ppf items =
   Fmt.pf ppf "@[<v>%a@]"
-    (Fmt.list @@ pp_item ~mod_ ~gen) items
+    (pp_items ~mod_ ~gen) items
 
 let pp ppf t =
   let gen = Generator.create () in

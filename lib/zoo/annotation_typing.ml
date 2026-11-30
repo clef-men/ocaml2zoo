@@ -197,7 +197,10 @@ let rec transl_expr ~ctx ~ty (expr : Parsetree.expr) =
                 }
               )
             ) ;
-          Expr_result
+          if bty = Unit then
+            Expr_unit
+          else
+            Expr_result
       end
   | Expr_binop (op, expr1, expr2) ->
       let expr1 = transl_expr ~ctx ~ty:(Type_basic Int) expr1 in

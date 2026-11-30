@@ -36,22 +36,27 @@ type parameter =
   | Param_ident of Var.t * btyp
 
 type expr =
+  | Expr_unit
   | Expr_int of int
   | Expr_ident of Var.t
   | Expr_result
   | Expr_binop of binary_op * expr * expr
 
 type assertion =
+  | Assertion_true
   | Assertion_comparison of comparison_op * expr * expr
   | Assertion_predicate of Reference.t * expr list
+
+type quantifier =
+  Var.t * typ
 
 type spec =
   { spec_name: string option
   ; spec_parameters: parameter list
   ; spec_result: btyp
-  ; spec_requires_quantifiers: (Var.t * typ) list
+  ; spec_requires_quantifiers: quantifier list
   ; spec_requires: assertion list
-  ; spec_ensures_quantifiers: (Var.t * typ) list
+  ; spec_ensures_quantifiers: quantifier list
   ; spec_ensures: assertion list
   }
 
@@ -74,3 +79,6 @@ val scheme_arity :
   'a scheme -> int
 val scheme_is_predicate :
   typ_scheme -> bool
+
+val parameter_quantifiers :
+  parameter -> quantifier list
