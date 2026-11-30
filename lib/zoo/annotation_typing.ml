@@ -65,7 +65,7 @@ let rec btyps_of_type_expr acc ty =
   | _ ->
       let ty = btyp_of_type_expr ty in
       { scheme_parameters= List.rev acc
-      ; scheme_return= ty
+      ; scheme_result= ty
       }
 let btyps_of_type_expr =
   btyps_of_type_expr []
@@ -117,7 +117,7 @@ let transl_predicate ~ctx (pred : Parsetree.predicate) =
   let ty = transl_typ pred.predicate_type in
   let scheme = scheme_of_typ ty in
   if not @@ scheme_is_predicate scheme then
-    Error.raise ~loc:pred.predicate_type.loc (Annotation Predicate_return) ;
+    Error.raise ~loc:pred.predicate_type.loc (Annotation Predicate_result) ;
   let path = Context.add_predicate ctx pred.predicate_name scheme in
   let properties = pred.predicate_properties |> List.map transl_property in
   { predicate_path= path
@@ -182,10 +182,10 @@ let rec transl_expr ~ctx ~ty (expr : Parsetree.expr) =
   | Expr_ident id ->
       check_ident ~ctx ~ty id ;
       Expr_ident id.txt
-  | Expr_return ->
-      begin match Context.Spec.return ctx with
+  | Expr_result ->
+      begin match Context.Spec.result ctx with
       | None ->
-          Error.raise ~loc:expr.loc (Annotation Spec_return)
+          Error.raise ~loc:expr.loc (Annotation Spec_result)
       | Some bty ->
           if Type_basic bty <> ty then
             Error.raise ~loc:expr.loc (
@@ -197,7 +197,7 @@ let rec transl_expr ~ctx ~ty (expr : Parsetree.expr) =
                 }
               )
             ) ;
-          Expr_return
+          Expr_result
       end
   | Expr_binop (op, expr1, expr2) ->
       let expr1 = transl_expr ~ctx ~ty:(Type_basic Int) expr1 in
@@ -212,8 +212,8 @@ let transl_assertion ~ctx (assertion : Parsetree.assertion) =
       Assertion_comparison (op.txt, expr1, expr2)
   | Assertion_predicate (pred, exprs) ->
       let ref, scheme = resolve_longident ~ctx pred in
-      if not @@ typ_propositional scheme.scheme_return then
-        Error.raise ~loc:pred.loc (Annotation Predicate_return) ;
+      if not @@ typ_propositional scheme.scheme_result then
+        Error.raise ~loc:pred.loc (Annotation Predicate_result) ;
       let arity = scheme_arity scheme in
       let num_arg = List.length exprs in
       if arity <> num_arg then
@@ -254,10 +254,10 @@ let transl_parameters ~tys (params : Parsetree.parameter list Location.loc) =
   params
 
 let transl_spec ~ctx ~ty (spec : Parsetree.spec) =
-  let params, return =
+  let params, result =
     let scheme = btyps_of_type_expr ty in
     let params = transl_parameters ~tys:scheme.scheme_parameters spec.spec_parameters in
-    params, scheme.scheme_return
+    params, scheme.scheme_result
   in
   Context.spec ctx @@ fun () ->
     params |> List.iter (fun param ->
@@ -272,13 +272,13 @@ let transl_spec ~ctx ~ty (spec : Parsetree.spec) =
         spec.spec_requires |> List.map (transl_assertion ~ctx)
     in
     let ensures_quantifiers, ensures =
-      Context.Spec.set_return ctx return ;
+      Context.Spec.set_result ctx result ;
       Context.Spec.with_quantifiers ctx @@ fun () ->
         spec.spec_ensures |> List.map (transl_assertion ~ctx)
     in
     { spec_name= spec.spec_name |> Option.map Location.txt
     ; spec_parameters= params
-    ; spec_return= return
+    ; spec_result= result
     ; spec_requires_quantifiers= requires_quantifiers
     ; spec_requires= requires
     ; spec_ensures_quantifiers= ensures_quantifiers

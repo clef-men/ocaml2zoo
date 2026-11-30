@@ -6,7 +6,7 @@ val predicate :
   string
 val requires :
   string
-val return :
+val result :
   string
 val specification :
   string

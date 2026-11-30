@@ -139,7 +139,7 @@ type t =
   (* whether or not to generate a file to make declarations opaque *)
   ; mutable transparent: bool
   (* specifications *)
-  ; mutable spec_return: Annotation.btyp option
+  ; mutable spec_result: Annotation.btyp option
   ; spec_variables: (string, Annotation.typ) Hashtbl.t
   ; mutable spec_quantifiers: (string * Annotation.typ) list
   }
@@ -154,7 +154,7 @@ let create ~lib ~mod_ ~final_env =
   ; view= View.create ()
   ; variables= Ident.Set.empty
   ; transparent= false
-  ; spec_return= None
+  ; spec_result= None
   ; spec_variables= Hashtbl.create ()
   ; spec_quantifiers= []
   }
@@ -313,7 +313,7 @@ let add_predicate t (name : string Location.loc) scheme =
 
 let spec t fn =
   let res = fn () in
-  t.spec_return <- None ;
+  t.spec_result <- None ;
   Hashtbl.reset t.spec_variables ;
   res
 
@@ -324,10 +324,10 @@ module Spec = struct
     assert (not @@ Hashtbl.mem t.spec_variables id) ;
     Hashtbl.add t.spec_variables id ty
 
-  let return t =
-    t.spec_return
-  let set_return t bty =
-    t.spec_return <- Some bty
+  let result t =
+    t.spec_result
+  let set_result t bty =
+    t.spec_result <- Some bty
 
   let with_quantifiers t fn =
     t.spec_quantifiers <- [] ;

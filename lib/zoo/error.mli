@@ -94,7 +94,7 @@ module Annotation : sig
     | Lexing of Lexing.t
     | Parsing
     | Unbound of Unbound.t
-    | Predicate_return
+    | Predicate_result
     | Predicate_property of string
     | Predicate_arity of
       { predicate: Reference.t
@@ -104,7 +104,7 @@ module Annotation : sig
     | Spec_unit_parameter
     | Spec_duplicate_parameter of string
     | Spec_too_many_parameters
-    | Spec_return
+    | Spec_result
     | Typing of
       { kind: Typing.t
       ; expected: Annotation.typ

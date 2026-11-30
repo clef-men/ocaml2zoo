@@ -11,7 +11,7 @@ let keywords =
   ; Annotation_keyword.parameters, PARAMETERS
   ; Annotation_keyword.predicate, PREDICATE
   ; Annotation_keyword.requires, REQUIRES
-  ; Annotation_keyword.return, RETURN
+  ; Annotation_keyword.result, RESULT
   ; Annotation_keyword.specification, SPECIFICATION
   |]
 let keywords =

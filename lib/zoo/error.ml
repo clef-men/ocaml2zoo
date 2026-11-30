@@ -254,7 +254,7 @@ module Annotation = struct
           Fmt.pf ppf "identifier %s"
             id
       | Return ->
-          Fmt.pf ppf "return"
+          Fmt.pf ppf "result"
       | Expr ->
           Fmt.pf ppf "expression"
   end
@@ -263,7 +263,7 @@ module Annotation = struct
     | Lexing of Lexing.t
     | Parsing
     | Unbound of Unbound.t
-    | Predicate_return
+    | Predicate_result
     | Predicate_property of string
     | Predicate_arity of
       { predicate: Reference.t
@@ -273,7 +273,7 @@ module Annotation = struct
     | Spec_unit_parameter
     | Spec_duplicate_parameter of string
     | Spec_too_many_parameters
-    | Spec_return
+    | Spec_result
     | Typing of
       { kind: Typing.t
       ; expected: Annotation.typ
@@ -288,7 +288,7 @@ module Annotation = struct
         Fmt.pf ppf "parsing error"
     | Unbound err ->
         Unbound.pp ppf err
-    | Predicate_return ->
+    | Predicate_result ->
         Fmt.pf ppf "predicate return type should be %a"
           Annotation_pp.pp_typ Type_iprop
     | Predicate_property property ->
@@ -305,9 +305,9 @@ module Annotation = struct
           arg
     | Spec_too_many_parameters ->
         Fmt.pf ppf "too many parameters in spec"
-    | Spec_return ->
+    | Spec_result ->
         Fmt.pf ppf "%a is only allowed in %a clause"
-          pp_keyword Annotation_keyword.return
+          pp_keyword Annotation_keyword.result
           pp_keyword Annotation_keyword.ensures
     | Typing { kind; expected; inferred } ->
         Fmt.pf ppf "%a should have type %a but has type %a"

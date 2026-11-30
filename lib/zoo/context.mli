@@ -61,9 +61,9 @@ module Spec : sig
   val add_variable :
     t -> string -> Annotation.typ -> unit
 
-  val return :
+  val result :
     t -> Annotation.btyp option
-  val set_return :
+  val set_result :
     t -> Annotation.btyp -> unit
 
   val with_quantifiers :

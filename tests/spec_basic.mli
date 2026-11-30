@@ -42,8 +42,8 @@ val test4 :
     0 ≤ x1 < 10
   , p1 x2
   ensures
-    x1 + x2 ≤ return
-  , return ≤ x1 + x2
+    x1 + x2 ≤ result
+  , result ≤ x1 + x2
 |}]
 
 val test5 :
@@ -72,7 +72,7 @@ val test7 :
   parameters
     x
   ensures
-    p3 return
+    p3 result
 |}]
 
 val test8 :
@@ -92,7 +92,7 @@ val test8 :
   parameters
     ()
   ensures
-    0x10 * 2 - 1 < return + 3
+    0x10 * 2 - 1 < result + 3
 |}]
 
 val test9 :

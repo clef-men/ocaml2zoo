@@ -34,7 +34,7 @@ type comparison_op =
 type expr_descr =
   | Expr_int of int Location.loc
   | Expr_ident of Var.t Location.loc
-  | Expr_return
+  | Expr_result
   | Expr_binop of binary_op * expr * expr
 and expr =
   expr_descr Location.loc

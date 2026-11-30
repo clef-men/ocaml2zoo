@@ -13,7 +13,7 @@ type typ =
 
 type 'a scheme =
   { scheme_parameters: 'a list
-  ; scheme_return: 'a
+  ; scheme_result: 'a
   }
 
 type typ_scheme =
@@ -36,7 +36,7 @@ type parameter =
 type expr =
   | Expr_int of int
   | Expr_ident of Var.t
-  | Expr_return
+  | Expr_result
   | Expr_binop of binary_op * expr * expr
 
 type assertion =
@@ -46,7 +46,7 @@ type assertion =
 type spec =
   { spec_name: string option
   ; spec_parameters: parameter list
-  ; spec_return: btyp
+  ; spec_result: btyp
   ; spec_requires_quantifiers: (Var.t * typ) list
   ; spec_requires: assertion list
   ; spec_ensures_quantifiers: (Var.t * typ) list
@@ -75,7 +75,7 @@ let rec scheme_of_typ acc ty =
   | Type_basic _
   | Type_iprop ->
       { scheme_parameters= List.rev acc
-      ; scheme_return= ty
+      ; scheme_result= ty
       }
   | Type_arrow (ty1, ty2) ->
       scheme_of_typ (ty1 :: acc) ty2
@@ -86,4 +86,4 @@ let scheme_arity scheme =
   List.length scheme.scheme_parameters
 
 let scheme_is_predicate scheme =
-  typ_propositional scheme.scheme_return
+  typ_propositional scheme.scheme_result

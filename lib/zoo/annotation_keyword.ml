@@ -6,7 +6,7 @@ let predicate =
   "predicate"
 let requires =
   "requires"
-let return =
-  "return"
+let result =
+  "result"
 let specification =
   "specification"

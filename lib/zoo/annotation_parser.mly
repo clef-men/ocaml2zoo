@@ -29,7 +29,7 @@ let make_located startpos endpos x =
 %token PLUS "+"
 %token PREDICATE "predicate"
 %token REQUIRES "requires"
-%token RETURN "return"
+%token RESULT "result"
 %token RPAREN ")"
 %token SPECIFICATION "specification"
 %token TIMES "*"
@@ -147,8 +147,8 @@ let expr_atom :=
         < Expr_int >
     | ~ = ident ;
         < Expr_ident >
-    | RETURN ;
-        { Expr_return }
+    | RESULT ;
+        { Expr_result }
     | LPAREN ; ~ = expr ; RPAREN ;
         { expr.Location.txt }
   )
