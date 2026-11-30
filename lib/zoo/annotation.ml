@@ -40,7 +40,7 @@ type expr =
   | Expr_binop of binary_op * expr * expr
 
 type assertion =
-  | Assertion_comparison of comparison * expr * expr
+  | Assertion_comparison of comparison_op * expr * expr
   | Assertion_predicate of Reference.t * expr list
 
 type spec =

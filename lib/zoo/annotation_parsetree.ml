@@ -26,10 +26,10 @@ type binary_op_descr = Annotation_common.binary_op =
 type binary_op =
   binary_op_descr Location.loc
 
-type comparison_descr = Annotation_common.comparison =
+type comparison_op_descr = Annotation_common.comparison_op =
   | Comparison_le | Comparison_lt
-type comparison =
-  comparison_descr Location.loc
+type comparison_op =
+  comparison_op_descr Location.loc
 
 type expr_descr =
   | Expr_int of int Location.loc
@@ -40,7 +40,7 @@ and expr =
   expr_descr Location.loc
 
 type assertion_descr =
-  | Assertion_comparison of comparison * expr * expr
+  | Assertion_comparison of comparison_op * expr * expr
   | Assertion_predicate of Longident.t Location.loc * expr list
 type assertion =
   assertion_descr Location.loc

@@ -202,10 +202,10 @@ let rec transl_expr ~ctx ~ty (expr : Parsetree.expr) =
 
 let transl_assertion ~ctx (assertion : Parsetree.assertion) =
   match assertion.txt with
-  | Assertion_comparison (cmp, expr1, expr2) ->
+  | Assertion_comparison (op, expr1, expr2) ->
       let expr1 = transl_expr ~ctx ~ty:(Type_basic Int) expr1 in
       let expr2 = transl_expr ~ctx ~ty:(Type_basic Int) expr2 in
-      Assertion_comparison (cmp.txt, expr1, expr2)
+      Assertion_comparison (op.txt, expr1, expr2)
   | Assertion_predicate (pred, exprs) ->
       let ref, scheme = resolve_longident ~ctx pred in
       if not @@ typ_propositional scheme.scheme_return then

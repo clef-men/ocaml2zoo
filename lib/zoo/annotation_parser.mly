@@ -125,7 +125,7 @@ let binary_op ==
         { Binop_mult }
   )
 
-let comparison ==
+let comparison_op ==
   located(
     | LE ;
         { Comparison_le }
@@ -153,18 +153,18 @@ let expr :=
 
 let assertion_basic ==
   located(
-    | expr1 = expr ; cmp = comparison ; expr2 = expr ;
-        { Assertion_comparison (cmp, expr1, expr2) }
+    | expr1 = expr ; op = comparison_op ; expr2 = expr ;
+        { Assertion_comparison (op, expr1, expr2) }
     | lid = longident ; args = expr_atom * ;
         { Assertion_predicate (lid, args) }
   )
 let assertion :=
   | assertion = assertion_basic ;
       { [assertion] }
-  | expr1 = expr ; cmp1 = comparison ; expr2 = expr ; cmp2 = comparison ; expr3 = expr ;
-      { let assertion1 = Assertion_comparison (cmp1, expr1, expr2) in
+  | expr1 = expr ; op1 = comparison_op ; expr2 = expr ; op2 = comparison_op ; expr3 = expr ;
+      { let assertion1 = Assertion_comparison (op1, expr1, expr2) in
         let assertion1 = make_located $startpos $endpos(expr2) assertion1 in
-        let assertion2 = Assertion_comparison (cmp2, expr2, expr3) in
+        let assertion2 = Assertion_comparison (op2, expr2, expr3) in
         let assertion2 = make_located $startpos(expr2) $endpos assertion2 in
         [assertion1; assertion2]
       }
