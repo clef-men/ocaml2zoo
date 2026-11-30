@@ -104,6 +104,7 @@ module Annotation : sig
     | Spec_unit_parameter
     | Spec_duplicate_parameter of string
     | Spec_too_many_parameters
+    | Spec_return
     | Typing of
       { kind: Typing.t
       ; expected: Annotation.typ

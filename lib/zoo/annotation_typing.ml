@@ -183,18 +183,22 @@ let rec transl_expr ~ctx ~ty (expr : Parsetree.expr) =
       check_ident ~ctx ~ty id ;
       Expr_ident id.txt
   | Expr_return ->
-      let ty' = Type_basic (Context.Spec.return ctx) in
-      if ty' <> ty then
-        Error.raise ~loc:expr.loc (
-          Annotation (
-            Typing
-            { kind= Return
-            ; expected= ty
-            ; inferred= ty'
-            }
-          )
-        ) ;
-      Expr_return
+      begin match Context.Spec.return ctx with
+      | None ->
+          Error.raise ~loc:expr.loc (Annotation Spec_return)
+      | Some bty ->
+          if Type_basic bty <> ty then
+            Error.raise ~loc:expr.loc (
+              Annotation (
+                Typing
+                { kind= Return
+                ; expected= ty
+                ; inferred= Type_basic bty
+                }
+              )
+            ) ;
+          Expr_return
+      end
   | Expr_binop (op, expr1, expr2) ->
       let expr1 = transl_expr ~ctx ~ty:(Type_basic Int) expr1 in
       let expr2 = transl_expr ~ctx ~ty:(Type_basic Int) expr2 in
@@ -255,7 +259,7 @@ let transl_spec ~ctx ~ty (spec : Parsetree.spec) =
     let params = transl_parameters ~tys:scheme.scheme_parameters spec.spec_parameters in
     params, scheme.scheme_return
   in
-  Context.spec ctx ~return @@ fun () ->
+  Context.spec ctx @@ fun () ->
     params |> List.iter (fun (param, bty) ->
       match param with
       | Param_unit ->
@@ -268,6 +272,7 @@ let transl_spec ~ctx ~ty (spec : Parsetree.spec) =
         spec.spec_requires |> List.map (transl_assertion ~ctx)
     in
     let ensures_quantifiers, ensures =
+      Context.Spec.set_return ctx return ;
       Context.Spec.with_quantifiers ctx @@ fun () ->
         spec.spec_ensures |> List.map (transl_assertion ~ctx)
     in

@@ -266,6 +266,7 @@ module Annotation = struct
     | Spec_unit_parameter
     | Spec_duplicate_parameter of string
     | Spec_too_many_parameters
+    | Spec_return
     | Typing of
       { kind: Typing.t
       ; expected: Annotation.typ
@@ -297,6 +298,10 @@ module Annotation = struct
           arg
     | Spec_too_many_parameters ->
         Fmt.pf ppf "too many parameters in spec"
+    | Spec_return ->
+        Fmt.pf ppf {|"%s" is only allowed in "%s" clause|}
+          Annotation_keyword.return
+          Annotation_keyword.ensures
     | Typing { kind; expected; inferred } ->
         Fmt.pf ppf "%a should have type %a but has type %a"
           Typing.pp kind

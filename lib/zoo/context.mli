@@ -53,16 +53,18 @@ val add_predicate :
   t -> string Location.loc -> Annotation.typ_scheme -> Lpath.t
 
 val spec :
-  t -> return:Annotation.btyp -> (unit -> 'a) -> 'a
+  t -> (unit -> 'a) -> 'a
 
 module Spec : sig
-  val return :
-    t -> Annotation.btyp
-
   val find_variable :
     t -> string -> Annotation.typ option
   val add_variable :
     t -> string -> Annotation.typ -> unit
+
+  val return :
+    t -> Annotation.btyp option
+  val set_return :
+    t -> Annotation.btyp -> unit
 
   val with_quantifiers :
     t -> (unit -> 'a) -> (string * Annotation.typ) list * 'a
